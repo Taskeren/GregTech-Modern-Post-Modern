@@ -1,0 +1,32 @@
+name: Fetch Upstream
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check this out
+        uses: actions/checkout@v6
+      - name: Fetch Upstream
+        uses: actions/checkout@v6
+        with:
+          repository: "GregTechCEu/GregTech-Modern"
+          ref: "1.21"
+      - name: Open Pull Requests
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: "upstream/1.21"
+          token: ${{ secrets.GITHUB_TOKEN }}
+          delete-branch: true
+          reviewers: "Taskeren"
